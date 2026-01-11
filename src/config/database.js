@@ -1,30 +1,27 @@
 // src/config/database.js
-const mysql = require('mysql2');
 require('dotenv').config();
+const { Pool } = require('pg');
 
-// Création d'un pool de connexions
-const db = mysql.createPool({
+const pool = new Pool({
   host: process.env.DB_HOST,
+  port: process.env.DB_PORT,
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
-  waitForConnections: true,
-  connectionLimit: 10,  // nombre max de connexions simultanées
-  queueLimit: 0
+  max: 20,
+  idleTimeoutMillis: 30000,
+  connectionTimeoutMillis: 2000,
 });
 
-// Version Promesse (permet async/await)
-const dbPromise = db.promise();
-
-// Test de connexion
 const connectDB = async () => {
   try {
-    await dbPromise.query('SELECT 1'); // requête simple pour tester la connexion
-    console.log(' Connexion MySQL établie avec Pool');
+    const client = await pool.connect();
+    console.log('Connexion à PostgreSQL réussie');
+    client.release();
   } catch (err) {
-    console.error('Erreur de connexion à MySQL:', err.message);
+    console.error('Échec connexion DB:', err.message);
+    throw err;
   }
 };
 
-// Export
-module.exports = { connectDB, db: dbPromise };
+module.exports = { pool, connectDB };

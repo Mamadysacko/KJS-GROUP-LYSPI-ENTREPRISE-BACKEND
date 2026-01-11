@@ -1,0 +1,14 @@
+# Configuration PostgreSQL
+DB_HOST=localhost
+DB_PORT=5432
+DB_USER=postgres
+DB_PASSWORD=12345
+DB_NAME=db_lyspi
+
+# Port de ton serveur Node.js
+PORT=3000
+
+# Sécurité et email
+JWT_KEY=jwt-secret-key
+EMAIL_USER=sacko2120@gmail.com
+EMAIL_PASS=qzij pgak kahn owkl
