@@ -3,12 +3,10 @@ const Universite = require('../models/Universite');
 
 // VERSION DÉVELOPPEMENT SANS TOKEN
 exports.getMonProfilDev = async (req, res) => {
-  console.log('getMonProfilDev appelée');
-  const id = req.query.id || req.body.id;
+  const id = req.user.id;
 
   if (!id) {
-    console.log('ID manquant dans la requête');
-    return res.status(400).json({ success: false, message: 'ID requis (query ?id=5)' });
+    return res.status(401).json({ success: false, message: 'Non autorisé' });
   }
 
   try {
@@ -52,13 +50,10 @@ exports.getMonProfilDev = async (req, res) => {
 };
 
 exports.updateMonProfilDev = async (req, res) => {
-  console.log('updateMonProfilDev appelée');
-  console.log('Body reçu :', req.body);
+  const id = req.user.id;
 
-  const id = req.query.id || req.body.id;
   if (!id) {
-    console.log('ID manquant pour mise à jour');
-    return res.status(400).json({ success: false, message: 'ID requis' });
+    return res.status(401).json({ success: false, message: 'Non autorisé' });
   }
 
   const updates = { ...req.body };
