@@ -15,14 +15,51 @@ const transporter = nodemailer.createTransport({
   socketTimeout: 10000
 });
 
+const sendContactEmail = async (senderEmail, message) => {
+  const mailOptions = {
+    from: `"Support LYSPI" <${process.env.EMAIL_USER}>`,
+    to: 'kjsgrouplyspi@gmail.com',
+    subject: `Nouveau message de contact - ${senderEmail}`,
+    replyTo: senderEmail,
+    html: `
+      <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: auto; padding: 40px; border: 1px solid #eef2ff; border-radius: 24px; background: #ffffff; color: #1e293b; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);">
+        <div style="text-align: center; margin-bottom: 30px;">
+          <div style="display: inline-block; padding: 12px 24px; background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); border-radius: 16px; color: #ffffff; font-weight: 800; font-size: 24px; letter-spacing: -0.025em;">LYSPI</div>
+        </div>
+        
+        <h2 style="color: #0f172a; text-align: center; margin-bottom: 30px; font-weight: 800; font-size: 20px;">Nouveau message de contact</h2>
+        
+        <div style="background: #f8fafc; padding: 24px; border-radius: 16px; border: 1px solid #f1f5f9; margin-bottom: 30px;">
+          <p style="margin: 0 0 16px 0;"><strong>Expéditeur :</strong> <a href="mailto:${senderEmail}" style="color: #4f46e5; text-decoration: none;">${senderEmail}</a></p>
+          <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 16px 0;" />
+          <p style="margin: 0; line-height: 1.6; color: #334155;">${message.replace(/\n/g, '<br/>')}</p>
+        </div>
+        
+        <div style="text-align: center; color: #94a3b8; font-size: 12px; font-weight: 500;">
+          <p>© 2025 KJS GROUP - LYSPI Université</p>
+          <p>Ce message a été envoyé via le formulaire de contact du site.</p>
+        </div>
+      </div>
+    `
+  };
+
+  try {
+    await transporter.sendMail(mailOptions);
+    console.log(`Email de contact de ${senderEmail} envoyé à kjsgrouplyspi@gmail.com`);
+  } catch (error) {
+    console.error("Échec envoi email contact:", error.message);
+    throw new Error("Impossible d'envoyer votre message pour le moment.");
+  }
+};
+
 const sendVerificationEmail = async (email, code) => {
   const mailOptions = {
-    from: `"LYPSI Université" <${process.env.EMAIL_USER}>`,
+    from: `"LYSPI Université" <${process.env.EMAIL_USER}>`,
     to: email,
-    subject: 'Votre code de vérification LYPSI',
+    subject: 'Votre code de vérification LYSPI',
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #ddd; border-radius: 12px; background:#f9f9f9;">
-        <h2 style="color: #4f46e5; text-align: center;">LYPSI Université</h2>
+        <h2 style="color: #4f46e5; text-align: center;">LYSPI Université</h2>
         <p>Bonjour,</p>
         <p>Voici votre code de vérification à 6 chiffres :</p>
         <div style="text-align: center; margin: 30px 0;">
@@ -45,4 +82,4 @@ const sendVerificationEmail = async (email, code) => {
   }
 };
 
-module.exports = { sendVerificationEmail };
+module.exports = { sendContactEmail, sendVerificationEmail };

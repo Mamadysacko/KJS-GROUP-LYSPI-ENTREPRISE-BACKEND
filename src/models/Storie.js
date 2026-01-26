@@ -23,7 +23,7 @@ class Storie {
       SELECT s.*, lu.nom as universite_nom, u.profil as universite_logo
       FROM storie s
       LEFT JOIN universite u ON s.id_universite = u.id
-      LEFT JOIN list_univ lu ON u.id_liste_univ = lu.id
+      LEFT JOIN list_univ lu ON u.id_list_univ = lu.id
       WHERE s.date_ajout > NOW() - INTERVAL '24 hours'
       ORDER BY s.date_ajout DESC
     `;

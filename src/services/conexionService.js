@@ -3,7 +3,7 @@ const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const { Universite } = require('../models/inscription');
 
-const JWT_SECRET = process.env.JWT_SECRET || 'lypsi_universite_secret_2025';
+const JWT_SECRET = process.env.JWT_SECRET || 'LYSPI_universite_secret_2025';
 const JWT_EXPIRES_IN = '7d';
 
 const loginRateLimit = new Map();

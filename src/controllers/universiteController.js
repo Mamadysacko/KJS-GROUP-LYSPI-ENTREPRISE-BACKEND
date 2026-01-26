@@ -3,10 +3,10 @@ const Universite = require('../models/Universite');
 
 // VERSION DÉVELOPPEMENT SANS TOKEN
 exports.getMonProfilDev = async (req, res) => {
-  const id = req.user.id;
+  const id = req.query.id || (req.user && req.user.id);
 
   if (!id) {
-    return res.status(401).json({ success: false, message: 'Non autorisé' });
+    return res.status(400).json({ success: false, message: 'ID Université manquant' });
   }
 
   try {
@@ -31,8 +31,6 @@ exports.getMonProfilDev = async (req, res) => {
         devise: univ.devise,
         profil: univ.profil,
         couverture: univ.couverture,
-        nom_affiché: univ.nom_affiché,
-        date_ajout: univ.date_ajout,
         universite: {
           nom: univ.nom_univ,
           sigle: univ.sigle,
@@ -50,17 +48,51 @@ exports.getMonProfilDev = async (req, res) => {
 };
 
 exports.updateMonProfilDev = async (req, res) => {
-  const id = req.user.id;
+  const id = req.query.id || (req.user && req.user.id);
 
   if (!id) {
-    return res.status(401).json({ success: false, message: 'Non autorisé' });
+    return res.status(400).json({ success: false, message: 'ID Université manquant' });
   }
 
   const updates = { ...req.body };
   delete updates.id; // sécurité
 
+  // Si des fichiers ont été uploadés par multer
+  if (req.files) {
+    if (req.files.profil) {
+      updates.profil = `/uploads/universite/${req.files.profil[0].filename}`;
+    }
+    if (req.files.couverture) {
+      updates.couverture = `/uploads/universite/${req.files.couverture[0].filename}`;
+    }
+  }
+
   try {
-    console.log(`Mise à jour université ID=${id} avec :`, updates);
+    // Vérification du mot de passe si changement demandé
+    if (updates.nouveau_mot_de_passe) {
+      if (!updates.ancien_mot_de_passe) {
+        return res.status(400).json({ success: false, message: "L'ancien mot de passe est requis pour le changement." });
+      }
+
+      const univWithPass = await Universite.findWithPassword(id);
+      if (!univWithPass) {
+        return res.status(404).json({ success: false, message: "Université non trouvée" });
+      }
+
+      const bcrypt = require('bcryptjs');
+      const isMatch = await bcrypt.compare(updates.ancien_mot_de_passe, univWithPass.mot_de_passe);
+
+      if (!isMatch) {
+        return res.status(401).json({ success: false, message: "L'ancien mot de passe est incorrect." });
+      }
+
+      // On remplace le champ pour que le Model le traite
+      updates.mot_de_passe = updates.nouveau_mot_de_passe;
+      delete updates.ancien_mot_de_passe;
+      delete updates.nouveau_mot_de_passe;
+    }
+
+    console.log(`Mise à jour université ID=${id} avec :`, Object.keys(updates));
     const result = await Universite.update(id, updates);
 
     if (result.rowCount === 0) {
@@ -96,7 +128,6 @@ exports.getProfilPublic = async (req, res) => {
       success: true,
       profil: {
         id: univ.id,
-        nom_affiché: univ.nom_affiché,
         tel: univ.tel,
         quartier: univ.quartier,
         description: univ.description,

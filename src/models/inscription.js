@@ -18,22 +18,29 @@ const Universite = {
     return rows[0] || null;
   },
 
-  async create({ id_liste_univ, email, mot_de_passe, id_user }) {
+  async create({ id_list_univ, email, mot_de_passe }) {
     const { rows } = await pool.query(
-      `INSERT INTO universite (id_liste_univ, email, mot_de_passe, id_user, is_verified)
-       VALUES ($1, $2, $3, $4, false)
-       RETURNING id, email, is_verified`,
-      [id_liste_univ, email, mot_de_passe, id_user]
+      `INSERT INTO universite (id_list_univ, email, mot_de_passe)
+       VALUES ($1, $2, $3)
+       RETURNING id, email`,
+      [id_list_univ, email, mot_de_passe]
     );
     return rows[0];
   },
 
-  async updateVerificationStatus(id, status) {
-    const { rows } = await pool.query(
-      'UPDATE universite SET is_verified = $1 WHERE id = $2 RETURNING id, email, is_verified',
-      [status, id]
+  async cleanupUnverified() {
+    await pool.query(
+      `DELETE FROM universite 
+       WHERE is_verified = false 
+         AND (code_expires_at < NOW() OR code_expires_at IS NULL)`
     );
-    return rows[0];
+  },
+
+  async deleteUnverified(id) {
+    await pool.query(
+      `DELETE FROM universite WHERE id = $1 AND is_verified = false`,
+      [id]
+    );
   },
 };
 

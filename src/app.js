@@ -12,6 +12,9 @@ const offreRoutes = require('./routes/offreRoutes');
 const formationRoutes = require('./routes/formationRoutes');
 const evenementRoutes = require('./routes/evenementRoutes');
 const storieRoutes = require('./routes/storieRoutes');
+const programmesRoutes = require('./routes/programmesRoutes');
+const publicationRoutes = require('./routes/publicationRoutes');
+const contactRoutes = require('./routes/contactRoutes');
 
 const app = express();
 
@@ -37,7 +40,10 @@ app.use(`${API_BASE}/universites`, universiteRoutes);
 app.use(`${API_BASE}/offres`, offreRoutes);
 app.use(`${API_BASE}/formations`, formationRoutes);
 app.use(`${API_BASE}/evenements`, evenementRoutes);
-app.use(`${API_BASE}/stories`, storieRoutes);           // routes stories
+app.use(`${API_BASE}/stories`, storieRoutes);
+app.use(`${API_BASE}/programmes`, programmesRoutes);
+app.use(`${API_BASE}/publications`, publicationRoutes);
+app.use(`${API_BASE}/contact`, contactRoutes);
 
 // Route de test rapide
 app.get('/test', (req, res) => {

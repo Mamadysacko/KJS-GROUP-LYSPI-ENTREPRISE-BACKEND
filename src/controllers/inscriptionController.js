@@ -61,4 +61,34 @@ const verifyCode = async (req, res) => {
   }
 };
 
-module.exports = { getUniversites, registerUniversite, verifyCode };
+const resendCode = async (req, res) => {
+  const { univId } = req.body;
+  if (!univId) return res.status(400).json({ success: false, message: "ID requis." });
+
+  const id = parseInt(univId, 10);
+  if (isNaN(id) || id <= 0) return res.status(400).json({ success: false, message: "ID invalide." });
+
+  try {
+    const result = await UniversiteService.resendCode(id);
+    res.json(result);
+  } catch (error) {
+    res.status(400).json({ success: false, message: error.message });
+  }
+};
+
+const cancelRegistration = async (req, res) => {
+  const { univId } = req.body;
+  if (!univId) return res.status(400).json({ success: false, message: "ID requis." });
+
+  const id = parseInt(univId, 10);
+  if (isNaN(id) || id <= 0) return res.status(400).json({ success: false, message: "ID invalide." });
+
+  try {
+    await UniversiteService.deleteRegistration(id);
+    res.json({ success: true, message: "Inscription annulée et compte supprimé." });
+  } catch (error) {
+    res.status(500).json({ success: false, message: "Erreur lors de l'annulation." });
+  }
+};
+
+module.exports = { getUniversites, registerUniversite, verifyCode, resendCode, cancelRegistration };
